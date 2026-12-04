@@ -93,14 +93,12 @@ public class BigramModel {
         int curr_voca = 0;
         while ((line = bufferedReader.readLine()) != null) { 
             String[] tokens = line.trim().split("\\s+");
-            for(int i = 0; i<tokens.length; i++){
+            for (int i = 0; i < tokens.length; i++) {
                 normalizedToken = normalizeWord(tokens[i]);
-                if (findIndex(vocabulary, normalizedToken)==ELEMENT_NOT_FOUND) {
+                if (normalizedToken != null && findIndex(vocabulary, normalizedToken) == ELEMENT_NOT_FOUND) {
                     vocabulary[curr_voca] = normalizedToken;
-                    if(curr_voca < MAX_VOCABULARY_SIZE){
-                        curr_voca++;
-                    }
-                    else{
+                    curr_voca++;
+                    if (curr_voca == MAX_VOCABULARY_SIZE) {
                         bufferedReader.close(); 
                         return vocabulary;
                     }
@@ -109,7 +107,7 @@ public class BigramModel {
         }
            
         bufferedReader.close(); 
-        return Arrays.copyOf(vocabulary, curr_voca-1);
+        return Arrays.copyOf(vocabulary, curr_voca);
     }
 
     /*
@@ -129,10 +127,12 @@ public class BigramModel {
             for(int i = 0; i<tokens.length-1; i++){
                 normalizedToken1 = normalizeWord(tokens[i]);
                 normalizedToken2 = normalizeWord(tokens[i+1]);
-                if (normalizedToken1!=null && normalizedToken2!=null) {
+                if (normalizedToken1 != null && normalizedToken2 != null) {
                     indexOfToken1 = findIndex(vocabulary, normalizedToken1);
                     indexOfToken2 = findIndex(vocabulary, normalizedToken2);
-                    counts[indexOfToken1][indexOfToken2]++;
+                    if (indexOfToken1 != ELEMENT_NOT_FOUND && indexOfToken2 != ELEMENT_NOT_FOUND) {
+                        counts[indexOfToken1][indexOfToken2]++;
+                    }
                 }
 
             }       
